@@ -1,0 +1,4 @@
+[submodule "dellmize"]
+	path = skills/dellmize
+	url = ../skills.git
+	branch = dellmize
