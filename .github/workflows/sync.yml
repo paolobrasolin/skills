@@ -1,0 +1,48 @@
+name: sync
+
+# Every skill branch has a small workflow that calls this one on push, because
+# GitHub only runs the workflows found on the branch that was pushed. What this
+# job pushes to main doesn't start it again.
+on:
+  workflow_call:
+  workflow_dispatch:
+  delete:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0 # every branch
+          persist-credentials: false # only the last step gets to push
+      - name: Install the schema validator
+        run: pipx install check-jsonschema==0.40.0
+      - name: Commit what changed
+        id: sync
+        continue-on-error: true # push the good skills first, fail at the end
+        run: .github/sync.sh
+      - name: Validate the marketplace
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          ~/.local/bin/claude plugin validate . --strict
+      - name: Push
+        env:
+          TOKEN: ${{ github.token }}
+        run: git push "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:main
+      - name: Fail if the pushed skill is broken
+        if: steps.sync.outcome == 'failure'
+        run: exit 1

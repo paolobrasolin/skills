@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SKILL.md frontmatter, by the Agent Skills specification",
+  "$comment": "From https://agentskills.io/specification, read on 2026-12-26. The specification has no version. Its source, docs/specification.mdx in https://github.com/agentskills/agentskills, last changed on 2026-08-04, in commit 217be54.",
+  "type": "object",
+  "required": ["name", "description"],
+  "properties": {
+    "name": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "description": { "type": "string", "maxLength": 1024, "pattern": "\\S" },
+    "license": { "type": "string" },
+    "compatibility": { "type": "string", "maxLength": 500, "pattern": "\\S" },
+    "metadata": { "type": "object", "additionalProperties": { "type": "string" } },
+    "allowed-tools": { "type": "string" }
+  }
+}

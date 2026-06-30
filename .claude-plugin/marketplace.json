@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "paolobrasolin",
+  "owner": {
+    "name": "Paolo Brasolin",
+    "email": "paolo.brasolin@gmail.com"
+  },
+  "description": "Catalog of @paolobrasolin's shared Claude Code plugins.",
+  "plugins": []
+}

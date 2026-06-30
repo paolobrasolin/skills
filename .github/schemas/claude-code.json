@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SKILL.md frontmatter, with the fields Claude Code adds to the specification",
+  "$comment": "From https://code.claude.com/docs/en/skills#frontmatter-reference, read on 2026-12-26. The page last changed on 2026-12-21, and Claude Code was at version 2.1.355.",
+  "$ref": "agent-skills.json",
+  "unevaluatedProperties": false,
+  "properties": {
+    "when_to_use": { "type": "string" },
+    "argument-hint": { "type": "string" },
+    "arguments": { "type": ["string", "array"], "items": { "type": "string" } },
+    "disable-model-invocation": { "type": "boolean" },
+    "user-invocable": { "type": "boolean" },
+    "disallowed-tools": { "type": ["string", "array"], "items": { "type": "string" } },
+    "model": { "type": "string" },
+    "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] },
+    "context": { "const": "fork" },
+    "agent": { "type": "string" },
+    "background": { "type": "boolean" },
+    "hooks": { "type": "object" },
+    "paths": { "type": ["string", "array"], "items": { "type": "string" } },
+    "shell": { "enum": ["bash", "powershell"] }
+  }
+}
