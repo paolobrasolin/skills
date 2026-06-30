@@ -6,5 +6,16 @@
     "email": "paolo.brasolin@gmail.com"
   },
   "description": "Catalog of @paolobrasolin's shared Claude Code plugins.",
-  "plugins": []
+  "plugins": [
+    {
+      "name": "dellmize",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/paolobrasolin/skills.git",
+        "path": "dellmize",
+        "ref": "dellmize"
+      },
+      "description": "Edit the AI-writing tells out of a piece of text so it reads like a careful human wrote it — diagnose the giveaways (significance-puffery, rule-of-three, em-dash overuse, filler hedges, fancy copulas, elegant variation, formatting/citation cruft), then make minimal, meaning-preserving edits"
+    }
+  ]
 }
