@@ -2,3 +2,7 @@
 	path = skills/dellmize
 	url = ../skills.git
 	branch = dellmize
+[submodule "pb-statusline"]
+	path = skills/pb-statusline
+	url = ../skills.git
+	branch = pb-statusline
