@@ -16,6 +16,16 @@
         "ref": "dellmize"
       },
       "description": "Edit the AI-writing tells out of a piece of text so it reads like a careful human wrote it — diagnose the giveaways (significance-puffery, rule-of-three, em-dash overuse, filler hedges, fancy copulas, elegant variation, formatting/citation cruft), then make minimal, meaning-preserving edits"
+    },
+    {
+      "name": "pb-statusline",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/paolobrasolin/skills.git",
+        "path": "pb-statusline",
+        "ref": "pb-statusline"
+      },
+      "description": "Install, update, or remove Paolo's Claude Code status line (folder@branch on the left; model · context · burn-rate-colored rate limits on the right)"
     }
   ]
 }
