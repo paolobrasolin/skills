@@ -26,6 +26,16 @@
         "ref": "pb-statusline"
       },
       "description": "Install, update, or remove Paolo's Claude Code status line (folder@branch on the left; model · context · burn-rate-colored rate limits on the right)"
+    },
+    {
+      "name": "handoff",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/paolobrasolin/skills.git",
+        "path": "handoff",
+        "ref": "handoff"
+      },
+      "description": "Hand off a workstream to memory so a fresh session can continue it, or resume one from memory"
     }
   ]
 }
