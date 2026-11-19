@@ -6,3 +6,7 @@
 	path = skills/pb-statusline
 	url = ../skills.git
 	branch = pb-statusline
+[submodule "handoff"]
+	path = skills/handoff
+	url = ../skills.git
+	branch = handoff
