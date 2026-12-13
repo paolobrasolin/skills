@@ -10,3 +10,7 @@
 	path = skills/handoff
 	url = ../skills.git
 	branch = handoff
+[submodule "repo-audit"]
+	path = skills/repo-audit
+	url = ../skills.git
+	branch = repo-audit
