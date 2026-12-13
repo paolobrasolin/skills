@@ -32,7 +32,7 @@ Plugins can't set the top-level `statusLine` setting themselves, so after instal
 
 ## The `pb-repo-audit` skill
 
-Part of `pb-skills`. Point it at a folder of projects (`~/code`, say) and it reports, for every folder:
+Part of `pb-skills`, and manual-only (`disable-model-invocation: true`): Claude never starts it on its own; invoke it with `/pb-skills:pb-repo-audit`. Point it at a folder of projects (`~/code`, say) and it reports, for every folder:
 - which folders aren't repos;
 - uncommitted changes, stashes and files hidden from status;
 - commits not on any remote, on any branch;

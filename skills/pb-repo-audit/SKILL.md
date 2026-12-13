@@ -1,6 +1,7 @@
 ---
 name: pb-repo-audit
-description: Audit every folder under a directory for what isn't safely in git, and write DIR/index.html, a filterable checklist page where every folder and finding can be ticked off. It covers folders that aren't repos, uncommitted changes, stashes, commits not pushed on any branch, repos with no remote, and gitignored files that would be hard to reproduce (secrets, Terraform state, dumps, private notes), without ever opening a gitignored file. Use whenever the user asks which folders aren't repos, what's unpushed or uncommitted across many repos, or what they'd lose if the disk died; before they wipe, migrate or reinstall a machine; or when they want to make or refresh such an audit page, even if they don't say "audit".
+description: Audit every folder under a directory for what isn't safely in git, and write DIR/index.html, a filterable checklist page where every folder and finding can be ticked off. It covers folders that aren't repos, uncommitted changes, stashes, commits not pushed on any branch, repos with no remote, and gitignored files that would be hard to reproduce (secrets, Terraform state, dumps, private notes), without ever opening a gitignored file. Run it only when the user explicitly invokes this skill; never start it on your own.
+disable-model-invocation: true
 ---
 
 # pb-repo-audit
