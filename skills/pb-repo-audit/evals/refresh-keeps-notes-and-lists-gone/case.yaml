@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refresh-keeps-notes-and-lists-gone
+expected_outcome: |
+  fx/root/index.html is regenerated from the current state: no row for the deleted local-only, a new row for newproj, dirty shown as one commit ahead with its edits committed, and the infra note about Marta kept word for word. The report tells the user that local-only is gone.
+context:
+  scaffold_script: place-files.sh

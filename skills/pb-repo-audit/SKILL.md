@@ -15,14 +15,15 @@ These exist because the audit walks through the places where secrets live, and t
   - **Allowed:** the ignore rules (`.gitignore`, `.git/info/exclude`, `git check-ignore -v`); tracked files (`git grep`, `git show`, reading them directly); untracked files that aren't ignored (`git grep --untracked`); listing names and sizes with `ls`/`stat`.
   - **Never, on an ignored path:** `cat`, `head`, `less`, `grep`/`rg`, `file`, `wc`, `strings`, checksums, `sqlite3`, `jq`, `open`, or listing an archive's contents (`unzip -l`, `tar -t`). Any of those opens the file.
 - **Use the bundled scripts for collection.** They already honor this contract: they redact credentials in remote URLs, and for repos nested in an ignored folder they skip the working tree. Don't hand-roll replacements.
-- **Run `git -C <dir>`; never `cd` into a repo.** direnv executes `.envrc` on `cd`.
+- **Run `git -C <dir>`; never `cd` into a repo.** direnv executes `.envrc` on `cd`. When you run git by hand, prefix `GIT_OPTIONAL_LOCKS=0`, so that a `git status` doesn't rewrite the repo's index.
 - **Stay read-only.** No fetch, pull, gc, `worktree prune`, commits or "quick fixes". The page is for the user to act on.
 - **Repos inside an ignored folder:** their working tree is left unchecked, because `git status` would compare the files there. Pass `--status-in-ignored` to `audit.py` only if the user agrees; the page then discloses it.
-- **Never overwrite an `index.html` this skill didn't make.** `build.py` refuses; if a foreign one exists, ask the user where the page should go.
+- **Never overwrite an `index.html` this skill didn't make.** `build.py` refuses. If a foreign one exists, ask the user where the page should go. If nobody can be asked, write `ROOT/repo-audit.html`, say so in the report, and refresh it later with `--previous ROOT/repo-audit.html`.
+- **Never publish the page or the report** (no artifact, doc or upload). They name secret files and private projects. Tell the user where the local file is.
 
 ## Workflow
 
-`SK` is this skill's `scripts/` folder. `W` is a fresh working folder for this root (the session scratchpad, or `mktemp -d`), never inside the root.
+`SK` is this skill's `scripts/` folder. `W` is a fresh working folder for this root: create it with `W=$(mktemp -d)`, never a fixed name, because two audits running at once would overwrite each other's files. Never put it inside the root.
 
 1. **Collect.** Run `python3 -I "$SK/audit.py" ROOT > "$W/data.json"`. Progress goes to stderr, and big trees take a few minutes.
 2. **Draft.** Run `python3 -I "$SK/scaffold.py" "$W/data.json" > "$W/annotations.py"`. Add `--previous ROOT/index.html` when a page already exists (see Refreshing). The draft finishes the clean rows itself. Every other row arrives with a suggested priority, pre-tagged ignored files, a digest of its facts as comments, and a `TODO`.
@@ -44,7 +45,7 @@ These exist because the audit walks through the places where secrets live, and t
 
 ## Reporting
 
-Answer in the terminal, not as a published page. The page and the summary name secret files and private projects. Cover:
+Answer in the terminal. Cover:
 - the folders that aren't repos;
 - what would be lost if this disk died: the high rows, most important first, each with the concrete thing at risk;
 - totals: repos, rows by priority, findings;
