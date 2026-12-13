@@ -1,0 +1,9 @@
+# Runs main's sync on every push to this branch.
+name: sync
+on: push
+
+jobs:
+  sync:
+    permissions:
+      contents: write
+    uses: paolobrasolin/skills/.github/workflows/sync.yml@main

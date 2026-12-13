@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="repo-audit">
+<title>__ROOT__ repo audit</title>
+<style>
+:root {
+  --bg: #f6f6f3; --panel: #ffffff; --text: #1c1c1f; --muted: #6b6b72; --faint: #9a9aa1;
+  --border: #e2e2dd; --row-hover: #fafaf7; --code-bg: #f0f0ec;
+  --accent: #2f5fd0; --accent-bg: #e9effc;
+  --high: #b3261e; --high-bg: #fbe9e7;
+  --med: #95560a; --med-bg: #fdf1dc;
+  --low: #3b5578; --low-bg: #e8eef6;
+  --clean: #2e6b33; --clean-bg: #e6f3e7;
+  --secret: #8e24aa; --secret-bg: #f5e6f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131315; --panel: #1b1b1e; --text: #ececef; --muted: #a0a0a8; --faint: #6f6f77;
+    --border: #2d2d32; --row-hover: #212125; --code-bg: #25252a;
+    --accent: #8ab0ff; --accent-bg: #1f2a44;
+    --high: #ff8a80; --high-bg: #3b1d1b;
+    --med: #f6b25b; --med-bg: #39280f;
+    --low: #9cb9e2; --low-bg: #1c2737;
+    --clean: #86c98b; --clean-bg: #1a2e1c;
+    --secret: #d7a1e6; --secret-bg: #33203a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 28px 16px 60px; }
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+.progress b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bar { flex: 0 1 280px; min-width: 120px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--clean); border-radius: 99px; transition: width .2s; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.tile { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  cursor: pointer; text-align: left; color: inherit; font: inherit;
+  display: flex; flex-direction: column; justify-content: flex-start; }
+.tile:hover { border-color: var(--accent); }
+.tile.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tile .n { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--muted); font-size: 12.5px; }
+.tile.high .n { color: var(--high); } .tile.medium .n { color: var(--med); }
+.tile.low .n { color: var(--low); } .tile.clean .n { color: var(--clean); }
+
+.controls { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+.controls input[type=search] { flex: 1 1 260px; min-width: 0; padding: 7px 10px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--text); padding: 6px 10px; font: inherit; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chips .lbl { color: var(--muted); font-size: 12.5px; margin-right: 2px; }
+.chip { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 999px;
+  padding: 3px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.chip.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip .c { color: var(--faint); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.chip.on .c { color: inherit; }
+.meta { display: flex; gap: 12px; align-items: center; margin-left: auto; color: var(--muted); font-size: 12.5px; }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+
+.tablewrap { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+thead th { background: var(--panel); text-align: left; font-size: 12px; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 10px; border-bottom: 1px solid var(--border);
+  white-space: nowrap; }
+thead th.sort { cursor: pointer; user-select: none; }
+thead th.sort:hover { color: var(--text); }
+thead th .arr { color: var(--accent); }
+tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr.main { cursor: pointer; }
+tr.main:hover td { background: var(--row-hover); }
+tr.main.open td { background: var(--row-hover); border-bottom-color: transparent; }
+tr.main.done td:not(.caret) { opacity: .45; }
+td.caret { width: 50px; white-space: nowrap; color: var(--faint); padding-right: 0; }
+td.caret input { margin: 2px 6px 0 0; vertical-align: top; }
+td.caret .cbpad { display: inline-block; width: 19px; }
+tr.open td.caret .car { color: var(--accent); }
+td.folder { min-width: 220px; }
+.path { font-weight: 600; word-break: break-all; }
+.remote { color: var(--muted); font-size: 12px; margin-top: 2px; word-break: break-all; }
+.remote.none { color: var(--high); }
+.badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; margin: 2px 4px 0 0;
+  background: var(--code-bg); color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.high { background: var(--high-bg); color: var(--high); }
+.pill.medium { background: var(--med-bg); color: var(--med); }
+.pill.low { background: var(--low-bg); color: var(--low); }
+.pill.clean { background: var(--clean-bg); color: var(--clean); }
+.dim { color: var(--faint); }
+.warn { color: var(--high); font-weight: 600; }
+.amber { color: var(--med); font-weight: 600; }
+.line { margin-bottom: 3px; }
+input[type=checkbox] { accent-color: var(--clean); width: 14px; height: 14px; cursor: pointer; }
+.todo { display: flex; gap: 7px; align-items: flex-start; margin-bottom: 4px; cursor: pointer; }
+.todo input { flex: none; margin: 2px 0 0; }
+.todo > span { min-width: 0; overflow-wrap: break-word; }
+.todo > span code { overflow-wrap: anywhere; }
+td.unc { min-width: 140px; } td.unp { min-width: 160px; }
+.todo.done > span { text-decoration: line-through; opacity: .5; }
+.tag { display: inline-block; font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .03em;
+  padding: 0 5px; border-radius: 4px; margin-right: 5px; text-decoration: none; }
+.tag.secret { background: var(--secret-bg); color: var(--secret); }
+.tag.data { background: var(--high-bg); color: var(--high); }
+.tag.check { background: var(--med-bg); color: var(--med); }
+.tag.rebuildable { background: var(--code-bg); color: var(--muted); }
+.note { color: var(--text); max-width: 460px; }
+td.date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+tr.detail td { background: var(--row-hover); padding: 4px 16px 18px 58px; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px 28px; }
+.dgrid h4 { margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.dgrid ul { list-style: none; margin: 0; padding: 0; }
+.dgrid li { padding: 2px 0; overflow-wrap: anywhere; }
+.dgrid ul.wt li { display: flex; gap: 8px; align-items: baseline; }
+.dgrid ul.wt .st { flex: 0 0 96px; }
+.st { display: inline-block; min-width: 92px; font-size: 11.5px; color: var(--muted); }
+.st.staged { color: var(--accent); } .st.new { color: var(--clean); } .st.mod { color: var(--med); } .st.del { color: var(--high); }
+table.br { border-collapse: collapse; min-width: 0; width: auto; }
+table.br td { padding: 3px 12px 3px 0; border: 0; font-size: 12.5px; white-space: nowrap; }
+.sz { color: var(--faint); font-variant-numeric: tabular-nums; margin-left: 6px; }
+
+.foot { color: var(--muted); font-size: 12.5px; margin-top: 18px; max-width: 900px; }
+.foot li { margin-bottom: 4px; }
+.empty { padding: 30px; text-align: center; color: var(--muted); }
+@media (max-width: 700px) { .meta { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>__ROOT__ repo audit</h1>
+  <p class="sub" id="sub"></p>
+  <div class="progress" id="progress"></div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search folders, notes, file names…" autocomplete="off">
+    <div class="seg" id="show"></div>
+    <div class="seg" id="prio"></div>
+    <div class="chips" id="chips"></div>
+    <div class="meta">
+      <span id="count"></span>
+      <button class="linkbtn" id="expand">Expand all</button>
+      <button class="linkbtn" id="reset">Reset filters</button>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th></th>
+        <th class="sort" data-k="path">Folder</th>
+        <th class="sort" data-k="priority">Priority</th>
+        <th>Not committed</th>
+        <th>Not pushed</th>
+        <th>Ignored, hard to reproduce</th>
+        <th>Notes</th>
+        <th class="sort" data-k="date">Last commit</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+
+  <ul class="foot" id="foot">
+    <li><b>Ticking.</b> Each finding has its own checkbox. Every row also has one at its start: it ticks or clears all of that row’s findings, or, for a folder with nothing flagged, just marks it done. The progress bar counts folders done. Ticks are saved in this browser’s local storage, so another browser (or clearing site data) starts fresh. Ticks are keyed by folder and finding, so they survive a regenerated page.</li>
+    <li><b>Offline snapshot.</b> “Not pushed” compares local branches with the remote-tracking refs from each repo’s last fetch; nothing was fetched. <code>git ls-remote</code> confirms against GitHub.</li>
+    <li><b>Ignored files were never opened.</b> Only their names and sizes (file metadata), the ignore rules that match them and tracked files that mention them were read. Hover an ignored entry in a row’s details to see its rule.</li>
+    <li><b>Ignored tags:</b> <span class="tag secret">secret</span>credentials or keys; <span class="tag data">data</span>content that probably exists nowhere else; <span class="tag check">check</span>unclear origin; <span class="tag rebuildable">rebuildable</span>produced by a tracked script or downloadable (shown only in details).</li>
+    <li><b>Not committed</b> ignores an untracked <code>.claude/</code> or <code>.DS_Store</code> when deciding the flag; the full list is in each row’s details.</li>
+  </ul>
+</div>
+
+<script>
+(() => {
+const DATA = /*__DATA__*/null;
+const ROWS = DATA.rows;
+const BY_PATH = new Map(ROWS.map(r => [r.path, r]));
+const PRIO = ["high", "medium", "low", "clean"];
+const PRIO_LABEL = { high: "High", medium: "Medium", low: "Low", clean: "Clean" };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const human = n => {
+  if (n == null) return "";
+  const u = ["B", "K", "M", "G", "T"]; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (n < 10 && i ? n.toFixed(1) : Math.round(n)) + u[i];
+};
+const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + "s")}`;
+const shortRemote = url => {
+  const m = url.match(/github\.com[:/]([^/]+\/[^/]+?)(\.git)?\/?$/);
+  return m ? m[1] : url;
+};
+const NOISE = /(^|\/)(\.claude\/|\.DS_Store)$/;
+
+function stLabel(xy) {
+  if (xy === "??") return ["new", "new"];
+  if (xy === "AD") return ["staged, deleted", "del"];
+  if (xy[1] === "D") return ["deleted", "del"];
+  if (xy === " A") return ["intent to add", "staged"];
+  if (xy[0] !== " " && xy[1] !== " ") return ["staged + changed", "staged"];
+  if (xy[0] === "A") return ["staged new", "staged"];
+  if (xy[0] === "D") return ["staged delete", "del"];
+  if (xy[0] !== " ") return ["staged", "staged"];
+  return ["modified", "mod"];
+}
+
+// ---- persistence (browser storage; failures are harmless) ----
+const KEY = DATA.storage || DATA.root;
+const LS_TICKS = KEY + "-audit-ticks-v1", LS_VIEW = KEY + "-audit-view-v1";
+const LABEL = DATA.root_label || "~/" + DATA.root;
+const load = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* not persisted */ } };
+let ticks = load(LS_TICKS) || {};
+const tid = (p, k) => p + "::" + k;
+const ticked = (r, k) => !!ticks[tid(r.path, k)];
+const setTick = (r, k, on) => { if (on) ticks[tid(r.path, k)] = new Date().toISOString().slice(0, 10); else delete ticks[tid(r.path, k)]; };
+
+// ---- derive findings, flags and tickable items ----
+for (const r of ROWS) {
+  const g = r.git, f = {};
+  const add = (arr, key, html) => arr.push({ key, html });
+  r.flags = f; r.unc = []; r.unp = [];
+  if (r.kind === "not-repo" || r.kind === "loose") {
+    f.notrepo = true;
+    r.remoteText = `<div class="remote">${r.kind === "loose" ? "files directly in " + esc(LABEL) : "not a git repo"} · ${esc(r.size)}</div>`;
+    if (r.container) add(r.unc, null, `<span class="dim">holds repos (separate rows)</span>`);
+    else add(r.unc, "folder", r.kind === "loose" ? `unversioned files: keep, back up or delete` : `not versioned: keep, back up or delete`);
+    add(r.unp, null, `<span class="dim">—</span>`);
+  } else if (r.kind === "orphaned") {
+    f.notrepo = true; f.uncommitted = true;
+    r.remoteText = `<div class="remote none">orphaned worktree · ${esc(r.size)}</div>`;
+    add(r.unc, "orphan", `<span class="warn">unversioned (parent repo gone)</span>`);
+    add(r.unp, null, `<span class="dim">unknown</span>`);
+  } else if (g.status == null) {
+    r.remoteText = "";
+    add(r.unc, null, `<span class="dim">${esc(g.unchecked || "working tree not checked")}</span>`);
+  }
+  if (g && r.kind === "repo") {
+    const st = g.status || [];
+    const sig = st.filter(l => !(l.startsWith("??") && NOISE.test(l.slice(3))));
+    let staged = 0, changed = 0, untracked = 0;
+    for (const l of st) {
+      const xy = l.slice(0, 2);
+      if (xy === "??") { untracked++; continue; }
+      if (xy[0] !== " ") staged++;
+      if (xy[1] !== " ") changed++;
+    }
+    const parts = [];
+    if (staged) parts.push(`${staged} staged`);
+    if (changed) parts.push(`${changed} changed`);
+    if (untracked) parts.push(`${untracked} new`);
+    f.uncommitted = sig.length > 0;
+    f.stash = (g.stashes || []).length > 0;
+    if (f.uncommitted) add(r.unc, "unc", parts.join(" · "));
+    else if (st.length) add(r.unc, null, `<span class="dim">only .claude/ or .DS_Store</span>`);
+    if ((g.hidden || []).length) { f.uncommitted = true; add(r.unc, "hidden", `<span class="amber">${plural(g.hidden.length, "file")} hidden from status</span> <span class="dim">(assume-unchanged / skip-worktree)</span>`); }
+    if (f.stash) add(r.unc, "stash", `<span class="amber">${plural(g.stashes.length, "stash", "stashes")}</span>`);
+    if (!r.unc.length) add(r.unc, null, `<span class="dim">—</span>`);
+    if (g.repo_wide_on) add(r.unp, null, `<span class="dim">branches &amp; stashes: see <code>${esc(g.repo_wide_on)}</code></span>`);
+
+    const remotes = g.remotes || [];
+    f.noremote = remotes.length === 0;
+    f.nocommits = g.commits === 0;
+    r.remoteText = f.noremote
+      ? `<div class="remote none">no remote</div>`
+      : `<div class="remote">${remotes.map(([n, u]) => (remotes.length > 1 ? esc(n) + ": " : "") + esc(shortRemote(u)) + ((g.local_remotes || []).includes(n) ? ` <span class="amber">(local folder)</span>` : "")).join("<br>")}</div>`;
+
+    if (f.nocommits) {
+      if (st.length) add(r.unp, "nocommits", `<span class="warn">nothing committed yet</span>`);
+      else add(r.unp, "empty", `<span class="dim">empty repo: use or delete</span>`);
+    }
+    const ub = (g.branches || []).filter(b => b.unpushed || /gone/.test(b.track));
+    if (f.noremote && ub.length) {
+      add(r.unp, "noremote", `<span class="warn">${plural(g.commits, "commit")}</span> on ${ub.map(b => `<code>${esc(b.name)}</code>`).join(", ")}, no remote`);
+    } else {
+      for (const b of ub) {
+        const behind = (b.track.match(/behind (\d+)/) || [])[1];
+        let s;
+        if (b.upstream) s = `<code>${esc(b.name)}</code> <span class="warn">+${b.unpushed}</span>${behind ? ` <span class="amber">−${behind}</span>` : ""}${/gone/.test(b.track) ? " (upstream gone)" : ""}`;
+        else s = `<code>${esc(b.name)}</code> <span class="warn">+${b.unpushed}</span> <span class="dim">no upstream</span>`;
+        add(r.unp, "br:" + b.name, s);
+      }
+    }
+    if (g.detached_unique) add(r.unp, "detached", `detached HEAD <span class="warn">+${g.detached_unique}</span>`);
+    const tags = Object.entries(g.tags_only || {});
+    if (tags.length) add(r.unp, "tags", `tags only: ${tags.map(([t, n]) => `<code>${esc(t)}</code> ${n}`).join(", ")}`);
+    if (g.unpushed_unknown) add(r.unp, null, `<span class="dim">${esc(g.unpushed_unknown)}</span>`);
+    f.unpushed = r.unp.some(x => x.key && x.key !== "empty");
+    if (!r.unp.length) add(r.unp, null, `<span class="dim">—</span>`);
+  }
+  r.hardShown = (r.hard || []).filter(h => h[1] !== "rebuildable");
+  r.items = [...r.unc, ...r.unp].filter(x => x.key).map(x => x.key).concat(r.hardShown.map(h => "ig:" + h[0]));
+  r.findings = r.items.length;
+  if (!r.items.length) r.items = ["reviewed"];  // nothing flagged: the row checkbox just marks the folder done
+  f.risky = r.hardShown.some(h => h[1] === "secret" || h[1] === "data");
+  f.secret = r.hardShown.some(h => h[1] === "secret");
+  f.nested = r.path.includes("/");
+  r.date = (g && g.last_commit) || "";
+  r.search = [r.path, r.note, r.kind, ...(r.badges || []), ...(g ? (g.remotes || []).map(x => x[1]) : []),
+    ...(g ? g.status || [] : []), ...(r.hard || []).map(h => h[0] + " " + h[2]), ...(g ? (g.ignored || []).map(i => i.path) : [])].join(" ").toLowerCase();
+}
+
+const rowState = r => {
+  const n = r.items.length, d = r.items.filter(k => ticked(r, k)).length;
+  return { n, d, done: n > 0 && d === n };
+};
+
+const CHIPS = [
+  ["uncommitted", "Not committed"], ["unpushed", "Not pushed"], ["noremote", "No remote"],
+  ["nocommits", "Never committed"], ["stash", "Stashes"], ["risky", "Hard-to-reproduce ignored"],
+  ["secret", "Ignored secrets"], ["notrepo", "Not a repo"], ["nested", "Nested"],
+];
+const SHOW = [["all", "All"], ["todo", "To do"], ["done", "Done"]];
+
+const view = load(LS_VIEW) || {};
+const state = { q: "", prio: "all", show: SHOW.some(s => s[0] === view.show) ? view.show : "all",
+  chips: new Set(), sort: "priority", dir: 1, open: new Set() };
+
+function ignoredSize(r, p) {
+  const e = r.git && (r.git.ignored || []).find(i => i.path === p);
+  return e ? human(e.size) : "";
+}
+
+const todo = (r, key, html) => {
+  const on = ticked(r, key);
+  return `<label class="todo${on ? " done" : ""}"><input type="checkbox" data-p="${esc(r.path)}" data-k="${esc(key)}"${on ? " checked" : ""}><span>${html}</span></label>`;
+};
+const cell = (r, parts) => parts.map(x => x.key ? todo(r, x.key, x.html) : `<div class="line">${x.html}</div>`).join("");
+
+function hardCell(r) {
+  if (!r.hardShown.length) return `<span class="dim">—</span>`;
+  return r.hardShown.map(([p, t, n]) => {
+    const sz = ignoredSize(r, p);
+    return todo(r, "ig:" + p, `<span class="tag ${t}">${t}</span><code>${esc(p)}</code>${sz ? `<span class="sz">${sz}</span>` : ""}${n ? ` <span class="dim">— ${esc(n)}</span>` : ""}`);
+  }).join("");
+}
+
+function detail(r) {
+  const g = r.git;
+  const out = [];
+  if (!g) {
+    out.push(`<div><h4>About</h4><p>${esc(r.note)}</p></div>`);
+    if ((r.hard || []).length) out.push(`<div><h4>Notable files</h4><ul>${r.hard.map(([p, t, n]) => `<li><span class="tag ${t}">${t}</span><code>${esc(p)}</code> <span class="dim">${esc(n)}</span></li>`).join("")}</ul></div>`);
+    return `<div class="dgrid">${out.join("")}</div>`;
+  }
+  const head = `<p><span class="dim">HEAD</span> <code>${esc(g.head)}</code>${g.commits != null ? ` · <span class="dim">${g.commits} commits</span>` : ""}${g.last_fetch ? ` · <span class="dim">last fetch ${esc(g.last_fetch)}</span>` : ` · <span class="dim">never fetched</span>`}</p>`
+    + (g.repo_wide_on ? `<p class="dim">Linked worktree: branches, stashes and tags are listed on <code>${esc(g.repo_wide_on)}</code>.</p>` : "")
+    + (g.unchecked ? `<p class="dim">${esc(g.unchecked)}.</p>` : "");
+  const br = (g.branches || []).map(b => `<tr><td><code>${esc(b.name)}</code></td><td>${b.upstream ? `<code>${esc(b.upstream)}</code>` : `<span class="dim">no upstream</span>`}</td><td>${esc(b.track)}</td><td>${b.unpushed ? `<span class="warn">${b.unpushed} not on any remote</span>` : `<span class="dim">pushed</span>`}</td></tr>`).join("");
+  out.push(`<div><h4>Branches</h4>${head}${br ? `<table class="br">${br}</table>` : `<p class="dim">no local branches</p>`}${Object.keys(g.tags_only || {}).length ? `<p>Tags whose commits are on no branch: ${Object.entries(g.tags_only).map(([t, n]) => `<code>${esc(t)}</code> (${n})`).join(", ")}</p>` : ""}</div>`);
+  const st = g.status || [];
+  out.push(`<div><h4>Working tree (${st.length})</h4>${st.length ? `<ul class="wt">${st.map(l => { const [lab, cls] = stLabel(l.slice(0, 2)); return `<li><span class="st ${cls}">${lab}</span><code>${esc(l.slice(3))}</code></li>`; }).join("")}</ul>` : `<p class="dim">clean</p>`}</div>`);
+  if ((g.hidden || []).length) out.push(`<div><h4>Hidden from status (${g.hidden.length})</h4><ul>${g.hidden.map(h => `<li><code>${esc(h)}</code></li>`).join("")}</ul></div>`);
+  if (g.annex) { const a = g.annex; out.push(`<div><h4>git-annex</h4><p>${a.keys} annexed keys · ${a.local_objects} objects here · special remotes: ${a.special_remotes.map(x => `<code>${esc(x)}</code>`).join(", ") || "none"}</p><p>${a.not_on_special_remote ? `<span class="warn">${a.not_on_special_remote} not on any special remote</span>${a.testremote_like ? ` <span class="dim">(${a.testremote_like} look like <code>testremote</code> leftovers: exactly 1 MiB)</span>` : ""}` : `<span class="dim">every key is on a special remote (per the location log)</span>`}</p></div>`); }
+  if ((g.stashes || []).length) out.push(`<div><h4>Stashes</h4><ul>${g.stashes.map(s => `<li><code>${esc(s)}</code></li>`).join("")}</ul></div>`);
+  if ((g.worktrees || []).length || (g.submodules || []).length) {
+    out.push(`<div><h4>Worktrees &amp; submodules</h4><ul>${(g.worktrees || []).map(w => `<li><span class="dim">worktree</span> <code>${esc(w)}</code></li>`).join("")}${(g.submodules || []).map(s => `<li><span class="dim">submodule</span> <code>${esc(s.trim())}</code></li>`).join("")}</ul></div>`);
+  }
+  const ig = g.ignored || [];
+  if (ig.length) {
+    const globRe = p => new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "(.*/)?").replace(/\*/g, "[^/]*") + (p.endsWith("/") ? ".*" : "") + "$");
+    const rules = (r.hard || []).map(h => [globRe(h[0]), h]);
+    const hardFor = p => (rules.find(([re]) => re.test(p)) || [])[1];
+    const sorted = [...ig].sort((a, b) => (a.regen - b.regen) || a.path.localeCompare(b.path));
+    out.push(`<div><h4>Ignored entries (${ig.length}) — names and sizes only</h4><ul>${sorted.map(i => {
+      const h = hardFor(i.path);
+      const t = h ? `<span class="tag ${h[1]}">${h[1]}</span>` : (i.regen ? `<span class="tag rebuildable">cache/build</span>` : "");
+      const why = [i.rule ? "rule " + i.rule : "", i.rule_comment || "", i.enc_copy ? "committed " + i.enc_copy + " copy" : "", (i.refs || []).length ? "mentioned in " + i.refs.join(", ") : ""].filter(Boolean).join(" · ");
+      return `<li title="${esc(why)}">${t}<code>${esc(i.path)}</code><span class="sz">${human(i.size)}</span></li>`;
+    }).join("")}</ul>${(r.hard || []).filter(h => !ig.some(i => i.path === h[0])).map(([p, t, n]) => `<p><span class="tag ${t}">${t}</span><code>${esc(p)}</code> <span class="dim">${esc(n)}</span></p>`).join("")}</div>`);
+  }
+  return `<div class="dgrid">${out.join("")}</div>`;
+}
+
+function passes(r, opts = {}) {
+  if (state.q && !state.q.split(/\s+/).every(w => r.search.includes(w))) return false;
+  if (!opts.noPrio && state.prio !== "all" && r.priority !== state.prio) return false;
+  if (!opts.noShow && state.show !== "all") {
+    const s = rowState(r);
+    if (state.show === "todo" && s.done) return false;
+    if (state.show === "done" && !s.done) return false;
+  }
+  if (!opts.noChips) for (const c of state.chips) if (!r.flags[c]) return false;
+  return true;
+}
+
+function sorted(rows) {
+  const k = state.sort, d = state.dir;
+  return [...rows].sort((a, b) => {
+    let x, y;
+    if (k === "priority") { x = PRIO.indexOf(a.priority); y = PRIO.indexOf(b.priority); }
+    else if (k === "date") { x = a.date || "0"; y = b.date || "0"; }
+    else { x = a.path.toLowerCase(); y = b.path.toLowerCase(); }
+    return (x < y ? -1 : x > y ? 1 : 0) * d || a.path.localeCompare(b.path);
+  });
+}
+
+function render() {
+  const vis = sorted(ROWS.filter(r => passes(r)));
+  const tb = document.getElementById("tb");
+  tb.innerHTML = vis.length ? vis.map(r => {
+    const open = state.open.has(r.path);
+    const s = rowState(r);
+    const badges = [r.kind === "not-repo" ? "not a repo" : r.kind === "orphaned" ? "orphaned worktree" : r.kind === "loose" ? "loose files" : null, ...(r.badges || [])]
+      .filter(Boolean).map(b => `<span class="badge">${esc(b)}</span>`).join("");
+    const rowcb = `<input type="checkbox" data-row="${esc(r.path)}"${s.done ? " checked" : ""}${s.d && !s.done ? ` data-indet="1"` : ""} title="${r.findings ? `${s.d} of ${s.n} findings ticked` : "mark this folder as done"}">`;
+    return `<tr class="main${open ? " open" : ""}${s.done ? " done" : ""}" data-p="${esc(r.path)}">
+      <td class="caret">${rowcb}<span class="car">${open ? "▾" : "▸"}</span></td>
+      <td class="folder"><div class="path mono">${esc(r.path)}</div>${r.remoteText}${badges ? `<div>${badges}</div>` : ""}</td>
+      <td><span class="pill ${r.priority}">${PRIO_LABEL[r.priority]}</span></td>
+      <td class="unc">${cell(r, r.unc)}</td>
+      <td class="unp">${cell(r, r.unp)}</td>
+      <td>${hardCell(r)}</td>
+      <td class="note">${r.note ? esc(r.note).replace(/`([^`]+)`/g, "<code>$1</code>") : `<span class="dim">—</span>`}</td>
+      <td class="date">${esc(r.date) || "—"}</td>
+    </tr>${open ? `<tr class="detail"><td colspan="8">${detail(r)}</td></tr>` : ""}`;
+  }).join("") : `<tr><td colspan="8" class="empty">Nothing matches these filters.</td></tr>`;
+  if (tb.querySelectorAll) tb.querySelectorAll("[data-indet]").forEach(i => { i.indeterminate = true; });
+
+  document.getElementById("count").textContent = `Showing ${vis.length} of ${ROWS.length}`;
+  document.getElementById("expand").textContent = vis.length && vis.every(r => state.open.has(r.path)) ? "Collapse all" : "Expand all";
+
+  const segCount = (opt, pred) => ROWS.filter(r => passes(r, opt) && pred(r)).length;
+  document.getElementById("show").innerHTML = SHOW.map(([k, l]) => {
+    const n = segCount({ noShow: true }, r => { const s = rowState(r); return k === "all" || (k === "todo" ? !s.done : s.done); });
+    return `<button data-s="${k}" class="${state.show === k ? "on" : ""}">${l} <span class="dim">${n}</span></button>`;
+  }).join("");
+  document.getElementById("prio").innerHTML = ["all", ...PRIO].map(p => {
+    const n = segCount({ noPrio: true }, r => p === "all" || r.priority === p);
+    return `<button data-p="${p}" class="${state.prio === p ? "on" : ""}">${p === "all" ? "All" : PRIO_LABEL[p]} <span class="dim">${n}</span></button>`;
+  }).join("");
+  document.getElementById("chips").innerHTML = `<span class="lbl">Only with:</span>` + CHIPS.map(([k, l]) =>
+    `<button class="chip${state.chips.has(k) ? " on" : ""}" data-c="${k}">${l}<span class="c">${segCount({ noChips: true }, r => r.flags[k])}</span></button>`).join("");
+
+  document.querySelectorAll("th.sort").forEach(th => {
+    const k = th.dataset.k; th.innerHTML = th.textContent.replace(/ [▲▼]$/, "") + (state.sort === k ? ` <span class="arr">${state.dir > 0 ? "▲" : "▼"}</span>` : "");
+  });
+  renderProgress();
+  renderTiles();
+}
+
+function renderProgress() {
+  let n = 0, d = 0, rn = ROWS.length, rd = 0;
+  for (const r of ROWS) { const s = rowState(r); if (r.findings) { n += s.n; d += s.d; } if (s.done) rd++; }
+  const any = ROWS.some(r => rowState(r).d);
+  const pct = rn ? (100 * rd / rn) : 0;
+  document.getElementById("progress").innerHTML =
+    `<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>` +
+    `<span><b>${d}</b> of ${n} findings ticked · <b>${rd}</b> of ${rn} folders done</span>` +
+    (any ? `<button class="linkbtn" id="clearticks">Clear all ticks</button>` : "");
+}
+
+function renderTiles() {
+  const cnt = k => ROWS.filter(r => r.flags[k]).length;
+  const tiles = [
+    ...PRIO.map(p => ({ cls: p, n: ROWS.filter(r => r.priority === p).length, l: p === "clean" ? "Clean" : `${PRIO_LABEL[p]} priority`, on: state.prio === p, act: () => { state.prio = state.prio === p ? "all" : p; } })),
+    ...[["unpushed", "with unpushed commits"], ["uncommitted", "with uncommitted work"], ["noremote", "repos with no remote"], ["risky", "with irreplaceable ignored files"]]
+      .map(([k, l]) => ({ cls: "", n: cnt(k), l, on: state.chips.has(k), act: () => { state.chips.has(k) ? state.chips.delete(k) : state.chips.add(k); } })),
+  ];
+  const el = document.getElementById("tiles");
+  el.innerHTML = tiles.map((t, i) => `<button class="tile ${t.cls}${t.on ? " on" : ""}" data-i="${i}"><div class="n">${t.n}</div><div class="l">${t.l}</div></button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".tile"); if (!b) return; tiles[+b.dataset.i].act(); render(); };
+}
+
+// ---- events ----
+const tb = document.getElementById("tb");
+tb.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.row) {
+    const r = BY_PATH.get(t.dataset.row);
+    r.items.forEach(k => setTick(r, k, t.checked));
+  } else if (t.dataset.k) {
+    setTick(BY_PATH.get(t.dataset.p), t.dataset.k, t.checked);
+  } else return;
+  store(LS_TICKS, ticks);
+  render();
+});
+tb.addEventListener("click", e => {
+  if (e.target.closest("input, label, tr.detail")) return;
+  const tr = e.target.closest("tr.main"); if (!tr) return;
+  const p = tr.dataset.p; state.open.has(p) ? state.open.delete(p) : state.open.add(p); render();
+});
+document.getElementById("progress").addEventListener("click", e => {
+  if (!e.target.closest("#clearticks")) return;
+  if (!confirm("Clear every tick on this page?")) return;
+  ticks = {}; store(LS_TICKS, ticks); render();
+});
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById("show").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.show = b.dataset.s; store(LS_VIEW, { show: state.show }); render();
+});
+document.getElementById("prio").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.prio = b.dataset.p; render(); });
+document.getElementById("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; const c = b.dataset.c; state.chips.has(c) ? state.chips.delete(c) : state.chips.add(c); render(); });
+document.querySelectorAll("th.sort").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = k === "date" ? -1 : 1; }
+  render();
+}));
+document.getElementById("expand").addEventListener("click", () => {
+  const vis = ROWS.filter(r => passes(r));
+  if (vis.every(r => state.open.has(r.path))) vis.forEach(r => state.open.delete(r.path));
+  else vis.forEach(r => state.open.add(r.path));
+  render();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  state.q = ""; state.prio = "all"; state.show = "all"; state.chips.clear(); state.open.clear(); state.sort = "priority"; state.dir = 1;
+  store(LS_VIEW, { show: state.show });
+  document.getElementById("q").value = ""; render();
+});
+
+const topRows = ROWS.filter(r => !r.path.includes("/") && r.kind !== "loose");
+const nNested = ROWS.filter(r => r.path.includes("/") && r.kind === "repo").length;
+const nOrphan = ROWS.filter(r => r.kind === "orphaned").length;
+const extras = [nNested ? plural(nNested, "nested repo") : "", nOrphan ? plural(nOrphan, "orphaned worktree") : ""].filter(Boolean).join(" and ");
+document.getElementById("sub").textContent =
+  `${LABEL} · snapshot of ${DATA.generated} · ${topRows.length} top-level folders (${topRows.filter(r => r.kind === "repo").length} repos, ${topRows.filter(r => r.kind !== "repo").length} not repos)${extras ? " + " + extras : ""} · click a row for details`;
+document.getElementById("foot").insertAdjacentHTML("beforeend", (DATA.footnotes || []).map(h => `<li>${h}</li>`).join(""));
+render();
+})();
+</script>
+</body>
+</html>
