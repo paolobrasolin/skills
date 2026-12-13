@@ -36,6 +36,16 @@
         "ref": "handoff"
       },
       "description": "Hand off a workstream to memory so a fresh session can continue it, or resume one from memory"
+    },
+    {
+      "name": "repo-audit",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/paolobrasolin/skills.git",
+        "path": "repo-audit",
+        "ref": "repo-audit"
+      },
+      "description": "Audit every folder under a directory for what isn't safely in git, and write DIR/index.html, a filterable checklist page where every folder and finding can be ticked off"
     }
   ]
 }
