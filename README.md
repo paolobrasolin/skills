@@ -30,6 +30,19 @@ Ships `statusline.sh` — left-aligned `folder@branch`, right-aligned `model eff
 
 Plugins can't set the top-level `statusLine` setting themselves, so after installing run `/pb-statusline` once: it points your user `settings.json` at the script *inside the plugin directory*, meaning later plugin updates reach the live status line with no re-install. Its skill lives in the plugin folder (not top-level `skills/`) because it ships executable code and isn't an `npx skills` candidate.
 
+## The `pb-repo-audit` skill
+
+Part of `pb-skills`. Point it at a folder of projects (`~/code`, say) and it reports, for every folder:
+- which folders aren't repos;
+- uncommitted changes, stashes and files hidden from status;
+- commits not on any remote, on any branch;
+- repos with no remote at all;
+- gitignored files that would be hard to reproduce, such as secrets, Terraform state, dumps and private notes.
+
+It never opens a gitignored file: it judges them by name, size, ignore rules and the tracked files that mention them. The result is `<folder>/index.html`, a self-contained page with filters, per-row details and a checkbox on every finding; ticks are saved in the browser.
+
+Unlike the other skills, it bundles scripts beside its `SKILL.md`. They need `git` and `python3` (stdlib only); `node` is optional, for the smoke test. `skills/pb-repo-audit/tests/run.sh` runs an end-to-end regression test on a synthetic fixture. That fixture has every repo state the audit must handle, with canary strings planted in the ignored files.
+
 ## Install
 
 ### Option A — Claude Code plugin (native, versioned)
