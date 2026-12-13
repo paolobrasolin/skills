@@ -1,0 +1,5 @@
+{
+  "name": "repo-audit",
+  "description": "Only for running the evals: claude plugin eval .",
+  "skills": "./repo-audit"
+}

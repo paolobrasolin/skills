@@ -10,6 +10,8 @@ export GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.invalid
 export GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@example.invalid
 CANARY=${CANARY:-CANARY-DO-NOT-READ-7f3a9}   # planted in files the audit must never read
 CRED=${CRED:-CRED-DO-NOT-PRINT-4b1e2}         # planted in a remote URL, which must come out redacted
+mkdir -p "$DIR"
+DIR=$(cd "$DIR" && pwd)   # absolute, so the remotes' URLs resolve from inside each repo
 R="$DIR/root"; RM="$DIR/remotes"
 mkdir -p "$R" "$RM"
 g() { git -c init.defaultBranch=main -c commit.gpgsign=false -c tag.gpgsign=false -c advice.detachedHead=false "$@"; }
