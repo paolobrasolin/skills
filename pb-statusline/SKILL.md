@@ -6,29 +6,35 @@ argument-hint: "[install | remove]"
 
 # pb-statusline installer
 
-This plugin ships `statusline.sh` at the plugin root. Claude Code plugins cannot set the top-level `statusLine` setting themselves (plugin `settings.json` only supports `agent` and `subagentStatusLine`), so this skill wires it into the user's settings by hand — pointing at the script **inside the plugin directory**, so plugin updates propagate to the live status line without reinstalling.
+This skill ships `statusline.sh` beside this file. Claude Code plugins cannot set the top-level `statusLine` setting themselves (plugin `settings.json` only supports `agent` and `subagentStatusLine`), so this skill wires it into the user's settings by hand — with a command that **looks up the installed version on every run**, so plugin updates propagate to the live status line without reinstalling.
 
 ## Install (default action)
 
-1. Resolve the plugin root, preferring the **stable marketplace clone** over the versioned cache (`$CLAUDE_PLUGIN_ROOT` may point at `plugins/cache/<marketplace>/pb-statusline/<version>/`, whose path breaks on every version bump). Check for `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/<marketplace>/plugins/pb-statusline/` first; fall back to `$CLAUDE_PLUGIN_ROOT`, or derive from this skill's own location (SKILL.md lives at `<plugin root>/SKILL.md`).
-2. Preflight: `command -v jq` — if missing, stop and tell the user to install jq first (`brew install jq` or their package manager). Ensure the script is executable: `chmod +x "<plugin root>/statusline.sh"`.
+1. Work out the command to save. Never save `$CLAUDE_PLUGIN_ROOT` or any other path under `plugins/cache/`: it contains the version, so it breaks on every update.
+   - Installed as a plugin, fill in the marketplace's name and the absolute config directory (`${CLAUDE_CONFIG_DIR:-$HOME/.claude}`):
+
+     ```bash
+     "$(jq -r '.plugins["pb-statusline@<marketplace>"][0].installPath' '<config dir>/plugins/installed_plugins.json')/statusline.sh"
+     ```
+   - Installed with `npx skills`, it is the absolute path of the `statusline.sh` beside this file, in double quotes.
+2. Preflight: `command -v jq` — if missing, stop and tell the user to install jq first (`brew install jq` or their package manager). Ensure the script is executable (`chmod +x`), then check that `echo '{}' | <command>` prints a line.
 3. Merge into the **user-level** settings file at `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json`, creating it if absent and preserving every other key:
 
    ```json
    {
      "statusLine": {
        "type": "command",
-       "command": "<absolute plugin root>/statusline.sh"
+       "command": "<command, escaped for JSON>"
      }
    }
    ```
 
-   If a *different* `statusLine` is already configured, show it to the user and ask before overwriting.
+   If a *different* `statusLine` is already configured, show it to the user and ask before overwriting. One that runs `statusline.sh` from a `pb-statusline` folder is an older install of this skill: just replace it.
 4. Confirm to the user: the bar appears on the next render (no restart needed), and future script updates arrive via `claude plugin update pb-statusline` (or marketplace auto-update) with no re-install step.
 
 ## Remove
 
-Delete the `statusLine` key from the same settings file — but only if its `command` points into this plugin's directory. If it points elsewhere, show it and ask instead of deleting.
+Delete the `statusLine` key from the same settings file — but only if its `command` runs this skill's `statusline.sh`. If it points elsewhere, show it and ask instead of deleting.
 
 ## What the script renders
 
