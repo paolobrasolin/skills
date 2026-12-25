@@ -2,6 +2,7 @@
 name: pb-statusline
 description: Install, update, or remove Paolo's Claude Code status line (folder@branch on the left; model · context · burn-rate-colored rate limits on the right). Use when the user asks to install / set up / wire / remove "the statusline" or "paolo's statusline", typically right after enabling this plugin.
 argument-hint: "[install | remove]"
+compatibility: Claude Code 2.1.153 or later, with bash and jq
 ---
 
 # pb-statusline installer
