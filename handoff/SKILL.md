@@ -2,6 +2,7 @@
 name: handoff
 description: "Hand off a workstream to memory so a fresh session can continue it, or resume one from memory. Use when the user says things like \"handoff to memory\", \"we continue in a fresh session\", \"wrap up for today\", \"resume from the handoff\", \"pick up where we left off\". Modes: /handoff [stream], /handoff resume [stream], /handoff close [stream], /handoff migrate."
 argument-hint: "[stream] | resume [stream] | close [stream] | migrate"
+compatibility: Claude Code only, because it relies on its auto-memory
 ---
 
 # Handoff
